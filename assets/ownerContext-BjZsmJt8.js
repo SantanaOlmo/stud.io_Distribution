@@ -1,0 +1,1 @@
+import{a as e}from"./database-DDcvBenl.js";async function t(){return e()}export{t};

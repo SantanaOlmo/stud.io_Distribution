@@ -1,0 +1,6 @@
+app=estud.io
+version=1.10.1160
+source_sha=02ec3ba983fb32a484ac52ad3d7749117a1aba1d
+source_repo=SantanaOlmo/stud.io
+built_at=2026-12-04T17:28:54Z
+base_path=/stud.io_Distribution/
