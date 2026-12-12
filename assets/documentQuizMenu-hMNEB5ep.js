@@ -1,0 +1,1 @@
+function e(e){return e.summaryOfDocumentId?.trim()||e.id}function t(e){let t=e.quizzes.map(t=>({id:`quiz-${t.id}`,label:t.title.trim()||`Test`,onSelect:()=>e.onOpenQuiz(t.id)})),n=t.length===0?`Crear test`:`Agregar otro test`;return{id:`tests`,label:`Tests`,icon:`exam`,submenu:[...t,{id:`add-quiz`,label:n,icon:`plus`,onSelect:e.onAddQuiz}]}}export{e as n,t};

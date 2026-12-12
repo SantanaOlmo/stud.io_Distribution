@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{t}from"./Icon-CWJwv9Xi.js";var n=e();function r({id:e,icon:r,iconClassName:i=``,children:a}){return(0,n.jsxs)(`h2`,{id:e,className:`settings-section__title`,children:[(0,n.jsx)(t,{name:r,className:`settings-section__icon ${i}`.trim()}),typeof a==`string`||typeof a==`number`?(0,n.jsx)(`span`,{children:a}):a]})}export{r as t};

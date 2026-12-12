@@ -1,0 +1,1 @@
+import{r as e}from"./dates-B10Jdv-i.js";function t(t){return t?new Date(t).toISOString():e()}export{t};

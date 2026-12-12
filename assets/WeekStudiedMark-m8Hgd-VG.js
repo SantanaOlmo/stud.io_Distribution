@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{t}from"./Icon-CWJwv9Xi.js";var n=e();function r({label:e=`Hecho esta semana`,className:r=``}){return(0,n.jsx)(`span`,{className:[`week-studied-mark`,r].filter(Boolean).join(` `),title:e,"aria-label":e,children:(0,n.jsx)(t,{name:`check`,className:`week-studied-mark__icon`})})}export{r as t};
