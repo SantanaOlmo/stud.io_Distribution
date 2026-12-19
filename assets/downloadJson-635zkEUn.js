@@ -1,0 +1,1 @@
+function e(e,t){let n=new Blob([t],{type:`application/json`}),r=URL.createObjectURL(n),i=document.createElement(`a`);i.href=r,i.download=e,i.click(),URL.revokeObjectURL(r)}function t(e){return e.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g,``).replace(/\s+/g,`-`).slice(0,80)||`carpeta`}export{t as n,e as t};

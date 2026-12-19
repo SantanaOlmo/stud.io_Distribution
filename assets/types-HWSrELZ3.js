@@ -1,0 +1,1 @@
+var e=`local`;export{e as t};

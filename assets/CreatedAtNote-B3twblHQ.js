@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{t}from"./dates-DcW2Dvrn.js";var n=e();function r({createdAt:e}){return e.trim()?(0,n.jsx)(`p`,{className:`note`,style:{margin:`0.75rem 0 0`},children:t(e)}):null}export{r as t};

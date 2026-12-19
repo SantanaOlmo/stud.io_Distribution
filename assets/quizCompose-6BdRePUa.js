@@ -1,0 +1,1 @@
+import"./database-CQ2_7v5j.js";import{a as e}from"./types-PP7euNxG.js";import"./questionStimulus-sESbbVCB.js";import"./questionBody-BKfmJIoC.js";import"./ladderEngine-GNSK51Ex.js";function t(t){if(t.length===0)return`mcq`;let n=new Set(t.map(t=>e(t,`mcq`))),r=[...n].every(e=>e===`fill`);return[...n].every(e=>e===`mcq`),r?`fill`:`mcq`}export{t};

@@ -1,0 +1,1 @@
+import{p as e}from"./navState-DJJuPZcA.js";import{a as t}from"./temaLabels-BOCcmBaF.js";function n(n,r,i){let a=t(r);a&&n(a,{state:e(i)})}function r(e){let t=[{id:`open`,label:`Abrir`,icon:`menuBook`,onSelect:e.onOpen}];return e.onAddAudio&&t.push({id:`add-audio`,label:`Añadir audio`,icon:`music`,onSelect:e.onAddAudio}),t}export{n,r as t};

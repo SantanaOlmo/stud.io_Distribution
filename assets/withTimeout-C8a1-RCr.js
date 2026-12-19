@@ -1,0 +1,1 @@
+var e=12e4,t=9e4,n=12e4,r=class extends Error{timeout=!0;constructor(e){super(e),this.name=`TimeoutError`}};function i(e){return e instanceof r||!!e&&typeof e==`object`&&e.timeout===!0}function a(e,t,n){let i,a=new Promise((e,a)=>{i=setTimeout(()=>a(new r(n)),t)});return Promise.race([e,a]).finally(()=>{i!==void 0&&clearTimeout(i)})}export{a,i,t as n,n as r,e as t};

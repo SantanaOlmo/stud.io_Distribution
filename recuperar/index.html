@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Recuperación de datos locales de opositor.online tras cambio de dominio."
+    />
+    <meta name="theme-color" content="#4285f4" />
+    <title>Recuperar datos — opositor.online</title>
+    <link rel="stylesheet" href="/assets/site.css" />
+    <style>
+      .log {
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 16rem;
+        overflow: auto;
+      }
+      .hint {
+        color: var(--color-text-muted);
+        font-size: 0.95rem;
+      }
+      .file-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      input[type='file'] {
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">opositor.online</a>
+        <nav class="topbar__nav" aria-label="Enlaces">
+          <a href="https://opositor.online/">Abrir app</a>
+        </nav>
+      </header>
+
+      <main class="shell__main">
+        <article class="panel">
+          <h1 class="panel__title">Recuperar datos locales</h1>
+          <p class="meta">
+            Origen actual: <strong id="origin"></strong>
+          </p>
+          <p>
+            Tras pasar a <strong>opositor.online</strong>, IndexedDB y el
+            progreso de niveles (localStorage) del origen antiguo
+            (<code>santanaolmo.github.io</code>) no se ven solos. Esta página
+            exporta e importa ese material.
+          </p>
+
+          <h2>1. Exportar (hazlo en github.io)</h2>
+          <p class="hint">
+            Abre esta misma URL en
+            <a href="https://santanaolmo.github.io/recuperar/"
+              >santanaolmo.github.io/recuperar/</a
+            >
+            (mismo navegador / perfil donde usabas la app) y descarga el JSON.
+          </p>
+          <div class="actions">
+            <button type="button" class="btn" id="btn-export">
+              Descargar copia de este origen
+            </button>
+          </div>
+
+          <h2>2. Importar (hazlo en opositor.online)</h2>
+          <p class="hint">
+            Aquí en
+            <a href="https://opositor.online/recuperar/"
+              >opositor.online/recuperar/</a
+            >
+            sube el JSON. Se fusionan niveles (se queda el más alto) y tests /
+            preguntas / documentos que falten.
+          </p>
+          <div class="file-row actions">
+            <input
+              type="file"
+              id="file-import"
+              accept="application/json,.json"
+            />
+            <button type="button" class="btn" id="btn-import" disabled>
+              Importar en este origen
+            </button>
+          </div>
+
+          <h2>3. Unificar niveles (si ya importaste)</h2>
+          <p class="hint">
+            Si los tests siguen en nivel 0, el progreso puede estar en la clave
+            <code>local</code> y no en la de tu cuenta. Esto fusiona todas las
+            claves de niveles de este origen (se queda el nivel más alto).
+          </p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-unify">
+              Unificar niveles en este origen
+            </button>
+          </div>
+
+          <p class="hint">
+            Después abre la app, inicia sesión si hace falta, y espera a que
+            sincronice para subir los niveles a la cuenta.
+          </p>
+
+          <div class="log" id="log" aria-live="polite">Listo.</div>
+        </article>
+      </main>
+
+      <footer class="footer">
+        <p class="footer__copy">© <span id="y"></span> Santana Olmo</p>
+      </footer>
+    </div>
+    <script>
+      ;(function () {
+        const DB_NAME = 'MemoriaLiteralDB'
+        const PREFS_PREFIX = 'estud.io'
+        const RECOVERY_KIND = 'estud.io-origin-recovery'
+        const RECOVERY_VERSION = 1
+
+        const logEl = document.getElementById('log')
+        const originEl = document.getElementById('origin')
+        const fileInput = document.getElementById('file-import')
+        const btnImport = document.getElementById('btn-import')
+        let pendingFile = null
+
+        originEl.textContent = location.origin
+        document.getElementById('y').textContent = String(
+          new Date().getFullYear(),
+        )
+
+        function log(msg) {
+          logEl.textContent = msg
+        }
+
+        function idbReq(req) {
+          return new Promise(function (resolve, reject) {
+            req.onsuccess = function () {
+              resolve(req.result)
+            }
+            req.onerror = function () {
+              reject(req.error || new Error('IndexedDB error'))
+            }
+          })
+        }
+
+        function blobToBase64(blob) {
+          return new Promise(function (resolve, reject) {
+            const reader = new FileReader()
+            reader.onload = function () {
+              const s = String(reader.result || '')
+              const i = s.indexOf(',')
+              resolve(i >= 0 ? s.slice(i + 1) : s)
+            }
+            reader.onerror = function () {
+              reject(reader.error || new Error('FileReader error'))
+            }
+            reader.readAsDataURL(blob)
+          })
+        }
+
+        async function encodeValue(value) {
+          if (value instanceof Blob) {
+            return {
+              __recoveryType: 'Blob',
+              type: value.type || '',
+              dataBase64: await blobToBase64(value),
+            }
+          }
+          if (value instanceof ArrayBuffer) {
+            const bytes = new Uint8Array(value)
+            let bin = ''
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i])
+            return {
+              __recoveryType: 'ArrayBuffer',
+              dataBase64: btoa(bin),
+            }
+          }
+          if (Array.isArray(value)) {
+            const out = []
+            for (let i = 0; i < value.length; i++) {
+              out.push(await encodeValue(value[i]))
+            }
+            return out
+          }
+          if (value && typeof value === 'object') {
+            const out = {}
+            const keys = Object.keys(value)
+            for (let i = 0; i < keys.length; i++) {
+              const k = keys[i]
+              out[k] = await encodeValue(value[k])
+            }
+            return out
+          }
+          return value
+        }
+
+        function base64ToBytes(b64) {
+          const bin = atob(b64)
+          const bytes = new Uint8Array(bin.length)
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+          return bytes
+        }
+
+        function decodeValue(value) {
+          if (Array.isArray(value)) return value.map(decodeValue)
+          if (value && typeof value === 'object') {
+            if (value.__recoveryType === 'Blob') {
+              return new Blob([base64ToBytes(value.dataBase64 || '')], {
+                type: value.type || '',
+              })
+            }
+            if (value.__recoveryType === 'ArrayBuffer') {
+              return base64ToBytes(value.dataBase64 || '').buffer
+            }
+            const out = {}
+            const keys = Object.keys(value)
+            for (let i = 0; i < keys.length; i++) {
+              out[keys[i]] = decodeValue(value[keys[i]])
+            }
+            return out
+          }
+          return value
+        }
+
+        function collectLocalStorage() {
+          const out = {}
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i)
+            if (!key) continue
+            if (
+              key === PREFS_PREFIX ||
+              key.indexOf(PREFS_PREFIX + ':') === 0 ||
+              key.indexOf(PREFS_PREFIX + '.') === 0
+            ) {
+              out[key] = localStorage.getItem(key)
+            }
+          }
+          return out
+        }
+
+        async function dumpIndexedDb() {
+          let db
+          try {
+            db = await idbReq(indexedDB.open(DB_NAME))
+          } catch (e) {
+            return { missing: true, error: String(e && e.message ? e.message : e) }
+          }
+          const storeNames = Array.prototype.slice.call(db.objectStoreNames)
+          if (storeNames.length === 0) {
+            db.close()
+            return { missing: false, version: db.version, stores: {} }
+          }
+          const stores = {}
+          await new Promise(function (resolve, reject) {
+            const tx = db.transaction(storeNames, 'readonly')
+            tx.oncomplete = function () {
+              resolve()
+            }
+            tx.onerror = function () {
+              reject(tx.error || new Error('tx error'))
+            }
+            storeNames.forEach(function (name) {
+              const req = tx.objectStore(name).getAll()
+              req.onsuccess = function () {
+                stores[name] = req.result || []
+              }
+            })
+          })
+          const version = db.version
+          db.close()
+          const encoded = {}
+          const names = Object.keys(stores)
+          for (let i = 0; i < names.length; i++) {
+            const name = names[i]
+            const rows = stores[name]
+            encoded[name] = []
+            for (let r = 0; r < rows.length; r++) {
+              encoded[name].push(await encodeValue(rows[r]))
+            }
+          }
+          return { missing: false, version: version, stores: encoded }
+        }
+
+        function downloadJson(obj, filename) {
+          const blob = new Blob([JSON.stringify(obj)], {
+            type: 'application/json',
+          })
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = filename
+          a.click()
+          URL.revokeObjectURL(url)
+        }
+
+        document.getElementById('btn-export').addEventListener('click', async function () {
+          try {
+            log('Exportando… puede tardar si hay PDFs grandes.')
+            const localStorageDump = collectLocalStorage()
+            const indexedDb = await dumpIndexedDb()
+            const ladderKeys = Object.keys(localStorageDump).filter(function (k) {
+              return k.indexOf('ladder-progress') !== -1
+            })
+            let advanced = []
+            ladderKeys.forEach(function (k) {
+              summarizeLevels(localStorageDump[k]).forEach(function (line) {
+                advanced.push(line)
+              })
+            })
+            const quizCount = indexedDb.stores && indexedDb.stores.quizzes
+              ? indexedDb.stores.quizzes.length
+              : 0
+            const payload = {
+              kind: RECOVERY_KIND,
+              version: RECOVERY_VERSION,
+              exportedAt: new Date().toISOString(),
+              sourceOrigin: location.origin,
+              localStorage: localStorageDump,
+              indexedDb: indexedDb,
+            }
+            downloadJson(
+              payload,
+              'estud-io-recuperacion-' +
+                new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') +
+                '.json',
+            )
+            log(
+              'Descargado.\n' +
+                'Claves localStorage: ' +
+                Object.keys(localStorageDump).length +
+                '\n' +
+                'Claves de niveles: ' +
+                ladderKeys.length +
+                (ladderKeys.length ? '\n  ' + ladderKeys.join('\n  ') : '') +
+                '\n' +
+                'Niveles con avance (>1): ' +
+                advanced.length +
+                (advanced.length
+                  ? '\n  ' + advanced.slice(0, 40).join('\n  ')
+                  : '') +
+                '\n' +
+                'Tests (quizzes) en IndexedDB: ' +
+                quizCount +
+                '\n\nSiguiente: abre https://opositor.online/recuperar/ e importa este archivo.',
+            )
+          } catch (e) {
+            log('Error al exportar: ' + (e && e.message ? e.message : e))
+          }
+        })
+
+        fileInput.addEventListener('change', function () {
+          pendingFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null
+          btnImport.disabled = !pendingFile
+        })
+
+        function parseLadderBlob(raw) {
+          try {
+            const data = typeof raw === 'string' ? JSON.parse(raw) : raw
+            if (!data || typeof data !== 'object') return { levels: {} }
+            const source =
+              data.levels && typeof data.levels === 'object' && !Array.isArray(data.levels)
+                ? data.levels
+                : data
+            const levels = {}
+            Object.keys(source).forEach(function (k) {
+              if (!k || k === 'levels' || k === 'updatedAt') return
+              const v = source[k]
+              if (typeof v === 'number' && isFinite(v) && v >= 1) {
+                levels[k] = { level: Math.floor(v), updatedAt: '' }
+                return
+              }
+              if (!v || typeof v !== 'object') return
+              const level = v.level
+              if (typeof level !== 'number' || !isFinite(level) || level < 1) return
+              levels[k] = {
+                level: Math.floor(level),
+                updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : '',
+                briefedLevels: Array.isArray(v.briefedLevels) ? v.briefedLevels : undefined,
+                clearedAt: typeof v.clearedAt === 'string' ? v.clearedAt : undefined,
+              }
+            })
+            return { levels: levels }
+          } catch {
+            return { levels: {} }
+          }
+        }
+
+        function mergeLadderRaw(localRaw, incomingRaw) {
+          const local = parseLadderBlob(localRaw)
+          const remote = parseLadderBlob(incomingRaw)
+          const keys = {}
+          Object.keys(local.levels).forEach(function (k) {
+            keys[k] = true
+          })
+          Object.keys(remote.levels).forEach(function (k) {
+            keys[k] = true
+          })
+          const levels = {}
+          Object.keys(keys).forEach(function (k) {
+            const a = local.levels[k]
+            const b = remote.levels[k]
+            if (!a) {
+              levels[k] = b
+              return
+            }
+            if (!b) {
+              levels[k] = a
+              return
+            }
+            // Misma regla que la app: nivel más alto gana (salvo reset a 1 más nuevo).
+            const aReset =
+              a.level === 1 && a.updatedAt && b.updatedAt && a.updatedAt > b.updatedAt
+            const bReset =
+              b.level === 1 && b.updatedAt && a.updatedAt && b.updatedAt > a.updatedAt
+            if (aReset) levels[k] = a
+            else if (bReset) levels[k] = b
+            else if (a.level !== b.level) levels[k] = a.level >= b.level ? a : b
+            else levels[k] = (a.updatedAt || '') >= (b.updatedAt || '') ? a : b
+            const cleared = a.clearedAt && b.clearedAt
+              ? a.clearedAt <= b.clearedAt
+                ? a.clearedAt
+                : b.clearedAt
+              : a.clearedAt || b.clearedAt
+            if (cleared) levels[k].clearedAt = cleared
+          })
+          return JSON.stringify({ levels: levels })
+        }
+
+        function listLadderKeys() {
+          const keys = []
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i)
+            if (key && key.indexOf('ladder-progress') !== -1) keys.push(key)
+          }
+          return keys
+        }
+
+        function summarizeLevels(raw) {
+          const blob = parseLadderBlob(raw)
+          const advanced = []
+          Object.keys(blob.levels).forEach(function (id) {
+            const entry = blob.levels[id]
+            if (entry && entry.level > 1) {
+              advanced.push(id + ' → nivel ' + entry.level)
+            }
+          })
+          return advanced
+        }
+
+        function unifyLadderKeysOnOrigin() {
+          const keys = listLadderKeys()
+          let mergedRaw = null
+          keys.forEach(function (key) {
+            mergedRaw = mergeLadderRaw(mergedRaw, localStorage.getItem(key))
+          })
+          if (!mergedRaw) {
+            return { keys: 0, advanced: [] }
+          }
+          if (keys.length === 0) {
+            const fallback = 'estud.io:ladder-progress:local'
+            localStorage.setItem(fallback, mergedRaw)
+            return { keys: 1, advanced: summarizeLevels(mergedRaw) }
+          }
+          keys.forEach(function (key) {
+            localStorage.setItem(key, mergedRaw)
+          })
+          return { keys: keys.length, advanced: summarizeLevels(mergedRaw) }
+        }
+
+        function mergeLocalStorage(incoming) {
+          let ladderMerged = 0
+          let other = 0
+          const ladderIncoming = {}
+          Object.keys(incoming || {}).forEach(function (key) {
+            const val = incoming[key]
+            if (val == null) return
+            if (key.indexOf('ladder-progress') !== -1) {
+              ladderIncoming[key] = val
+              return
+            }
+            if (localStorage.getItem(key) == null) {
+              localStorage.setItem(key, val)
+              other++
+            }
+          })
+          let mergedRaw = null
+          Object.keys(ladderIncoming).forEach(function (key) {
+            mergedRaw = mergeLadderRaw(mergedRaw, ladderIncoming[key])
+            ladderMerged++
+          })
+          listLadderKeys().forEach(function (key) {
+            mergedRaw = mergeLadderRaw(mergedRaw, localStorage.getItem(key))
+          })
+          if (mergedRaw) {
+            const writeKeys = new Set(
+              Object.keys(ladderIncoming).concat(listLadderKeys()),
+            )
+            if (writeKeys.size === 0) {
+              writeKeys.add('estud.io:ladder-progress:local')
+            }
+            writeKeys.forEach(function (key) {
+              localStorage.setItem(key, mergedRaw)
+            })
+          }
+          return {
+            ladderMerged: ladderMerged,
+            other: other,
+            advanced: mergedRaw ? summarizeLevels(mergedRaw) : [],
+          }
+        }
+
+        function rowUpdatedAt(row) {
+          if (!row || typeof row !== 'object') return ''
+          return typeof row.updatedAt === 'string'
+            ? row.updatedAt
+            : typeof row.updated_at === 'string'
+              ? row.updated_at
+              : ''
+        }
+
+        function rowId(row, keyPath) {
+          if (!row || typeof row !== 'object') return null
+          if (typeof keyPath === 'string') return row[keyPath]
+          if (Array.isArray(keyPath)) {
+            return keyPath.map(function (k) {
+              return row[k]
+            })
+          }
+          return row.id != null ? row.id : null
+        }
+
+        async function mergeIndexedDb(dump) {
+          if (!dump || dump.missing || !dump.stores) {
+            return { skipped: true, reason: 'sin IndexedDB en el archivo' }
+          }
+          const db = await idbReq(indexedDB.open(DB_NAME))
+          const storeNames = Object.keys(dump.stores)
+          const stats = {}
+          for (let i = 0; i < storeNames.length; i++) {
+            const name = storeNames[i]
+            if (!db.objectStoreNames.contains(name)) {
+              stats[name] = { skipped: 'store ausente en este origen' }
+              continue
+            }
+            const incomingRows = (dump.stores[name] || []).map(decodeValue)
+            let added = 0
+            let updated = 0
+            let kept = 0
+            const existingByKey = await new Promise(function (resolve, reject) {
+              const tx = db.transaction(name, 'readonly')
+              const store = tx.objectStore(name)
+              const map = new Map()
+              tx.oncomplete = function () {
+                resolve(map)
+              }
+              tx.onerror = function () {
+                reject(tx.error || new Error('read tx'))
+              }
+              const req = store.getAll()
+              req.onsuccess = function () {
+                const keyPath = store.keyPath
+                ;(req.result || []).forEach(function (row) {
+                  const id = rowId(row, keyPath)
+                  if (id != null) map.set(JSON.stringify(id), row)
+                })
+              }
+            })
+            await new Promise(function (resolve, reject) {
+              const tx = db.transaction(name, 'readwrite')
+              const store = tx.objectStore(name)
+              const keyPath = store.keyPath
+              tx.oncomplete = function () {
+                resolve()
+              }
+              tx.onerror = function () {
+                reject(tx.error || new Error('merge tx'))
+              }
+              incomingRows.forEach(function (row) {
+                const id = rowId(row, keyPath)
+                if (id == null) return
+                const key = JSON.stringify(id)
+                const existing = existingByKey.get(key)
+                if (!existing) {
+                  store.put(row)
+                  added++
+                } else if (rowUpdatedAt(row) > rowUpdatedAt(existing)) {
+                  store.put(row)
+                  updated++
+                } else {
+                  kept++
+                }
+              })
+            })
+            stats[name] = { added: added, updated: updated, kept: kept }
+          }
+          db.close()
+          return { skipped: false, stats: stats }
+        }
+
+        btnImport.addEventListener('click', async function () {
+          if (!pendingFile) return
+          try {
+            log('Leyendo archivo…')
+            const text = await pendingFile.text()
+            const data = JSON.parse(text)
+            if (!data || data.kind !== RECOVERY_KIND) {
+              throw new Error(
+                'El JSON no parece una copia de recuperación de opositor.online.',
+              )
+            }
+            const ls = mergeLocalStorage(data.localStorage || {})
+            log(
+              'localStorage: niveles fusionados en ' +
+                ls.ladderMerged +
+                ' clave(s); otras claves nuevas: ' +
+                ls.other +
+                '.\nImportando IndexedDB…',
+            )
+            const idb = await mergeIndexedDb(data.indexedDb)
+            log(
+              'Importación hecha desde ' +
+                (data.sourceOrigin || '?') +
+                ' (' +
+                (data.exportedAt || '?') +
+                ').\n' +
+                'Niveles con avance: ' +
+                ls.advanced.length +
+                (ls.advanced.length
+                  ? '\n  ' + ls.advanced.slice(0, 40).join('\n  ')
+                  : ' (ninguno > 1 en el archivo)') +
+                '\nIndexedDB: ' +
+                JSON.stringify(idb, null, 2) +
+                '\n\nAbre https://opositor.online/ , inicia sesión y espera la sync para subir los niveles.',
+            )
+          } catch (e) {
+            log('Error al importar: ' + (e && e.message ? e.message : e))
+          }
+        })
+
+        document.getElementById('btn-unify').addEventListener('click', function () {
+          try {
+            const r = unifyLadderKeysOnOrigin()
+            log(
+              'Unificado en ' +
+                r.keys +
+                ' clave(s).\nNiveles con avance: ' +
+                r.advanced.length +
+                (r.advanced.length
+                  ? '\n  ' + r.advanced.slice(0, 80).join('\n  ')
+                  : ' (ninguno > 1 en este origen)') +
+                '\n\nRecarga la app en opositor.online con la sesión iniciada.',
+            )
+          } catch (e) {
+            log('Error al unificar: ' + (e && e.message ? e.message : e))
+          }
+        })
+      })()
+    </script>
+  </body>
+</html>

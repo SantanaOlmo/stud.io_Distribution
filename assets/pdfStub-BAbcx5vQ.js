@@ -1,0 +1,1 @@
+function e(e){let t=(e.mimeType||``).toLowerCase();return t&&!t.includes(`pdf`)?!1:e.byteSize<=0&&e.pageCount<=0}export{e as t};

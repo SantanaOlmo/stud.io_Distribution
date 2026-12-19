@@ -1,0 +1,21 @@
+# Desactivado a propósito (P2).
+# El sitio público se sirve desde la rama `gh-pages` (legacy branch deploy).
+# peaceiris/actions-gh-pages publica ahí desde Publish distribution.
+#
+# No usar actions/deploy-pages aquí: duplicaba el camino, fallaba sin
+# artifact github-pages y generaba emails de fallo.
+#
+# Si algún día se migra Pages a «GitHub Actions», sustituir este archivo
+# por un workflow deploy-pages único y dejar de publicar por rama.
+
+name: Deploy GitHub Pages (disabled)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  noop:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Pages usa rama gh-pages; este workflow está desactivado."

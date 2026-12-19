@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{i as t,t as n}from"./react-C-U61RdZ.js";var r=e(t(),1),i=n(),a=(0,r.forwardRef)(function({className:e=``,invalid:t=!1,type:n=`text`,...r},a){let o=[`input`,t?`input--invalid`:``,e].filter(Boolean).join(` `);return(0,i.jsx)(`input`,{ref:a,type:n,className:o,...r})});export{a as t};
