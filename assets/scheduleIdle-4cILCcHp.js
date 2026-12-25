@@ -1,0 +1,1 @@
+function e(e,t=2500){if(typeof window>`u`)return e(),()=>{};if(typeof window.requestIdleCallback==`function`){let n=window.requestIdleCallback(()=>e(),{timeout:t});return()=>{typeof window.cancelIdleCallback==`function`&&window.cancelIdleCallback(n)}}let n=window.setTimeout(e,0);return()=>window.clearTimeout(n)}export{e as t};

@@ -1,0 +1,1 @@
+import{i as e}from"./dates-DcW2Dvrn.js";function t(t){return t?new Date(t).toISOString():e()}export{t};

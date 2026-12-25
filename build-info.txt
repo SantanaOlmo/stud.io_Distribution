@@ -1,0 +1,8 @@
+app=opositor.online
+version=1.11.137
+source_sha=116cb3742977d458ea4a1e9957be0ecd42afeb39
+source_repo=SantanaOlmo/stud.io
+built_at=2026-12-25T13:24:47Z
+base_path=/
+custom_domain=opositor.online
+publisher=local

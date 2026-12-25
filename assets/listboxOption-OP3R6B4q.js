@@ -1,0 +1,1 @@
+function e(e){return e?{id:e.id,role:`option`,"aria-selected":e.active,onMouseEnter:e.onHighlight,activeClass:e.active?`list-item--active`:``}:{activeClass:``}}export{e as t};

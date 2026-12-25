@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{i as t}from"./Ventana-Dm72uazW.js";var n=e();function r({label:e=`Cargando…`,className:r=`loading`}){return(0,n.jsxs)(`div`,{className:r,role:`status`,"aria-busy":`true`,"aria-label":e,children:[(0,n.jsx)(`span`,{className:`sr-only`,children:e}),(0,n.jsx)(t,{})]})}export{r as t};

@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{i as t}from"./react-C-U61RdZ.js";import{n}from"./dataChanged-D8oxQVUr.js";import"./undoStack-D5lVKyG8.js";var r=e(t(),1);function i(){let[e,t]=(0,r.useState)(0);return(0,r.useEffect)(()=>n(()=>t(e=>e+1),[`usage`]),[]),e}export{i as t};

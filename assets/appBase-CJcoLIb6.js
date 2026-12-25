@@ -1,0 +1,1 @@
+function e(){return`/`.endsWith(`/`)?`/`:`//`}function t(){let t=e().replace(/\/$/,``);return t===``?void 0:t}export{t as n,e as t};

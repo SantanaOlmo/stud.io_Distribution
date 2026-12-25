@@ -1,0 +1,1 @@
+import{a as e,n as t}from"./roles-BXEiA5UE.js";async function n(n){if(!n)return`user`;let r=await e();if(!r)return`user`;let{data:i,error:a}=await r.from(`profiles`).select(`role`).eq(`user_id`,n).maybeSingle();return a?(console.debug(`[auth/role]`,a.message),`user`):t(i?.role)}export{n as fetchOwnAppRole};
