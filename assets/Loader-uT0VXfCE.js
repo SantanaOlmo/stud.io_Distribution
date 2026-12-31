@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{t}from"./AnimatedEllipsis-DFpse2Xw.js";var n=e();function r({label:e=`Cargando…`,className:r=`loading`}){return(0,n.jsx)(`div`,{className:r,role:`status`,"aria-busy":`true`,"aria-label":e,children:(0,n.jsx)(t,{text:e})})}export{r as t};

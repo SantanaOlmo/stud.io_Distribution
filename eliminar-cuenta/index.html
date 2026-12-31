@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Cómo eliminar tu cuenta de opositor.online (requisito Google Play)."
+    />
+    <meta name="theme-color" content="#4285f4" />
+    <title>Eliminar cuenta — opositor.online</title>
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">opositor.online</a>
+        <nav class="topbar__nav" aria-label="Enlaces">
+          <a href="/privacidad/">Privacidad</a>
+          <a href="https://opositor.online/">Abrir app</a>
+        </nav>
+      </header>
+
+      <main class="shell__main">
+        <article class="panel">
+          <h1 class="panel__title">Eliminar cuenta</h1>
+          <p class="meta">
+            Página pública exigida por Google Play. También puedes hacerlo desde
+            Ajustes dentro de la app.
+          </p>
+          <p>
+            Al eliminar tu cuenta se borran los documentos PDF/MD en el
+            almacenamiento remoto, los datos de cuenta en el servidor (perfil,
+            sync, membresías) y, en este dispositivo, la copia local de esa
+            cuenta. Los grupos de estudio de los que seas el único miembro se
+            eliminan; si hay otros miembros, la propiedad pasa a otro.
+          </p>
+
+          <h2>Pasos</h2>
+          <ol>
+            <li>Abre la app e inicia sesión con la cuenta que quieres borrar.</li>
+            <li>
+              Ve a <strong>Ajustes → Legal → Eliminar mi cuenta</strong>, o usa
+              el botón de abajo (te llevará allí).
+            </li>
+            <li>Escribe <strong>ELIMINAR</strong> y confirma.</li>
+          </ol>
+
+          <div class="actions">
+            <a
+              class="btn btn--danger-outline btn--block"
+              href="https://opositor.online/ajustes?eliminar-cuenta=1"
+              >Abrir eliminación en opositor.online</a
+            >
+            <a class="btn btn--secondary btn--block" href="https://opositor.online/"
+              >Abrir la app</a
+            >
+          </div>
+
+          <p class="callout">
+            Si no puedes acceder a la cuenta, escribe a
+            <a href="mailto:alberto16166@gmail.com">alberto16166@gmail.com</a>
+            desde el correo registrado.
+          </p>
+        </article>
+      </main>
+
+      <footer class="footer">
+        <p class="footer__copy">© <span id="y"></span> Santana Olmo</p>
+      </footer>
+    </div>
+    <script>
+      document.getElementById('y').textContent = String(new Date().getFullYear())
+    </script>
+  </body>
+</html>

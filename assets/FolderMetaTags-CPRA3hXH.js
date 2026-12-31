@@ -1,0 +1,1 @@
+import{S as e}from"./fetchRemoteQuiz-CEgZ4hCd.js";function t(t){let n=e(t);return n.length===0?``:` · ${n.join(` · `)}`}export{t};

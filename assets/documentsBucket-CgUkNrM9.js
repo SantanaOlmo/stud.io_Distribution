@@ -1,0 +1,1 @@
+var e=`documents`;export{e as t};

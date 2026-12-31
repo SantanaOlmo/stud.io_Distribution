@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-COiEfhsA.js";import{a as t}from"./database-BvpEvab7.js";import{r as n}from"./queue-XcHAndRV.js";var r=e({enqueueTopicAudio:()=>i});async function i(e,r=`upsert`){await n(await t(),`topicAudio`,e,r)}export{r as n,i as t};

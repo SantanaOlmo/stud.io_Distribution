@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Política de privacidad de opositor.online: datos en el dispositivo, cuenta opcional y sincronización."
+    />
+    <meta name="theme-color" content="#4285f4" />
+    <title>Privacidad — opositor.online</title>
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">opositor.online</a>
+        <nav class="topbar__nav" aria-label="Enlaces">
+          <a href="/eliminar-cuenta/">Eliminar cuenta</a>
+          <a href="https://opositor.online/">Abrir app</a>
+        </nav>
+      </header>
+
+      <main class="shell__main">
+        <article class="panel">
+          <h1 class="panel__title">Política de privacidad</h1>
+          <p class="meta">Última actualización: 16 de noviembre de 2026</p>
+          <p>
+            Esta política describe cómo <strong>opositor.online</strong> trata la
+            información cuando usas la aplicación web, la PWA instalada o el
+            envoltorio de Google Play. Responsable: el desarrollador de opositor.online
+            (contacto abajo).
+          </p>
+
+          <h2>1. Qué es opositor.online</h2>
+          <p>
+            Una app para memorizar textos literalmente. Puedes usarla sin cuenta;
+            la cuenta es opcional y sirve para sincronizar entre dispositivos.
+          </p>
+
+          <h2>2. Datos en tu dispositivo</h2>
+          <p>
+            Por defecto, carpetas, tarjetas, documentos, quizzes, borradores,
+            sesiones de estudio, preferencias y datos de otras áreas (p. ej.
+            gimnasio) se guardan en el almacenamiento local del navegador o de la
+            app (IndexedDB). Ese contenido no se sube a nuestros servidores si no
+            inicias sesión.
+          </p>
+          <p>
+            Puedes exportar o importar una copia en JSON desde Ajustes. Borrar
+            los datos del sitio en el navegador o desinstalar la app elimina la
+            copia local.
+          </p>
+
+          <h2>3. Cuenta opcional</h2>
+          <p>Si creas una cuenta, tratamos:</p>
+          <ul>
+            <li>
+              Correo electrónico y credenciales (o inicio de sesión con Google).
+            </li>
+            <li>
+              Datos de perfil asociados a la cuenta (p. ej. preferencias, avatar
+              si usas Google).
+            </li>
+            <li>
+              Contenido que sincronizas: carpetas, tarjetas, ajustes e historial
+              completado, entre otros, vía el proveedor de backend (Supabase).
+            </li>
+          </ul>
+          <p>
+            Los borradores y las sesiones de estudio en curso suelen permanecer
+            solo en el dispositivo. Sin conexión, la app sigue funcionando en
+            local.
+          </p>
+
+          <h2>4. Proveedores</h2>
+          <ul>
+            <li>
+              <strong>Supabase</strong> — autenticación y sincronización de
+              datos de cuenta.
+            </li>
+            <li>
+              <strong>Google</strong> — si eliges «Continuar con Google»
+              (OAuth).
+            </li>
+            <li>
+              <strong>GitHub Pages</strong> — alojamiento de la web y de esta
+              página.
+            </li>
+            <li>
+              Servicios opcionales de medios (p. ej. fondos) según la
+              configuración de la app.
+            </li>
+          </ul>
+
+          <h2>5. Cookies y estadísticas</h2>
+          <p>
+            Puedes aceptar o rechazar cookies/estadísticas en Ajustes. No son
+            necesarias para estudiar ni para sincronizar. Si las rechazas, la app
+            sigue funcionando.
+          </p>
+
+          <h2>6. Finalidad y base</h2>
+          <p>
+            Prestarte el servicio de estudio y, si lo pides, la sincronización
+            entre dispositivos. No vendemos tus datos. No mostramos publicidad de
+            terceros en la app.
+          </p>
+
+          <h2>7. Conservación y eliminación</h2>
+          <p>
+            Los datos locales duran mientras no los borres o limpies el
+            almacenamiento del origen. Los datos de cuenta se conservan mientras
+            la cuenta exista. Puedes eliminar la cuenta desde Ajustes en la app o
+            desde la
+            <a href="/eliminar-cuenta/">página de eliminación de cuenta</a>
+            (se borran archivos de documentos en el almacenamiento remoto, filas
+            de cuenta en el servidor y la copia local de esa cuenta en el
+            dispositivo).
+          </p>
+
+          <h2>8. Menores</h2>
+          <p>
+            opositor.online no está dirigida a menores de 13 años. Si eres padre/madre o
+            tutor y crees que un menor nos ha facilitado datos, contacta con
+            nosotros.
+          </p>
+
+          <h2>9. Cambios</h2>
+          <p>
+            Si actualizamos esta política, cambiaremos la fecha de «última
+            actualización» en esta página. El uso continuado tras un cambio
+            relevante implica que has podido consultarla aquí o desde Ajustes.
+          </p>
+
+          <h2>10. Contacto</h2>
+          <p>
+            Consultas sobre privacidad:
+            <a href="mailto:alberto16166@gmail.com">alberto16166@gmail.com</a>
+          </p>
+
+          <div class="actions actions--inline">
+            <a class="btn" href="https://opositor.online/">Abrir la app</a>
+            <a class="btn btn--secondary" href="/">Inicio</a>
+          </div>
+        </article>
+      </main>
+
+      <footer class="footer">
+        <p class="footer__copy">© <span id="y"></span> Santana Olmo</p>
+      </footer>
+    </div>
+    <script>
+      document.getElementById('y').textContent = String(new Date().getFullYear())
+    </script>
+  </body>
+</html>

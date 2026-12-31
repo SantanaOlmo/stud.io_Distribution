@@ -1,0 +1,1 @@
+import{c as e}from"./learningUi-DFufyJa9.js";function t(t){let n=t.trim();return e(`esquema-mermaid`,{missingSlot:`empty`,slots:{fragment:n}})}export{t};

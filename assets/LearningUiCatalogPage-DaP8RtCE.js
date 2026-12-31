@@ -1,0 +1,1 @@
+import{t as e}from"./react-C-U61RdZ.js";import{r as t}from"./chunk-6KYCQHYJ-DGzjC8pz.js";import{Mn as n}from"./index-BpEtoXov.js";var r=e();function i(){return(0,r.jsx)(t,{to:n,replace:!0})}export{i as LearningUiCatalogPage};
